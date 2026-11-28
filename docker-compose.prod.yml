@@ -68,8 +68,8 @@ services:
       - CLICKHOUSE_PORT=8123
 
       # Required secrets: fail fast instead of booting with a broken config.
-      - 'APP_JWT_SECRET=${APP_JWT_SECRET:?APP_JWT_SECRET is required in .env - generate one with openssl rand -base64 48}'
-      - CLICKHOUSE_PASSWORD=${CLICKHOUSE_PASSWORD:?CLICKHOUSE_PASSWORD is required in .env - generate one with openssl rand -base64 32}
+      - 'APP_JWT_SECRET=${APP_JWT_SECRET}'
+      - CLICKHOUSE_PASSWORD=${CLICKHOUSE_PASSWORD}
 
       # Defaults for vars parsed with `??` in the server config, where an empty
       # string would break parsing (see common/config/throttle.ts).
@@ -153,25 +153,12 @@ services:
     restart: on-failure
     environment:
       - CLICKHOUSE_USER=${CLICKHOUSE_USER:-default}
-      - CLICKHOUSE_PASSWORD=${CLICKHOUSE_PASSWORD:?CLICKHOUSE_PASSWORD is required in .env - generate one with openssl rand -base64 32}
+      - CLICKHOUSE_PASSWORD=${CLICKHOUSE_PASSWORD}
       - CLICKHOUSE_DB=${CLICKHOUSE_DATABASE:-bigcapital_analytics}
     expose:
       - '8123'
     volumes:
       - clickhouse:/var/lib/clickhouse
-    networks:
-      - bigcapital_network
-
-  # Auto-updates the containers labelled "com.centurylinklabs.watchtower.enable=true"
-  # (webapp and server) by polling the registry for newer :latest images.
-  # Everything else (mysql, redis, gotenberg, garage, clickhouse, proxy) is untouched.
-  auto-update:
-    container_name: bigcapital-auto-update
-    image: containrrr/watchtower:1.7.1
-    restart: on-failure
-    volumes:
-      - /var/run/docker.sock:/var/run/docker.sock:ro
-    command: --label-enable --cleanup --interval ${AUTO_UPDATE_INTERVAL:-3600}
     networks:
       - bigcapital_network
 
