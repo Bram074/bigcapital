@@ -92,6 +92,8 @@ services:
       - mysql
     networks:
       - bigcapital_network
+    restart: "no"
+    exclude_from_hc: true
 
   mysql:
     container_name: bigcapital-mysql
